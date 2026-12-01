@@ -152,10 +152,11 @@ func (s *activityServiceImpl) GetActivities(
 		questionGroupMap[qg.ID] = qg
 	}
 
-	// ユーザーの回答を取得（needsResponse 判定用）
+	// 参加登録を取り消した後も、本人が送信した回答は回答済みと判定する。
 	answers, err := s.repo.GetAnswers(ctx, repository.GetAnswersQuery{
-		UserID:                &userID,
-		IncludePrivateAnswers: true,
+		UserID:                 &userID,
+		IncludePrivateAnswers:  true,
+		IncludeNonParticipants: true,
 	})
 	if err != nil {
 		return nil, err
