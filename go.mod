@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/gavv/httpexpect/v2 v2.17.0
-	github.com/go-gormigrate/gormigrate/v2 v2.1.5
+	github.com/go-gormigrate/gormigrate/v2 v2.1.7
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/jinzhu/copier v0.4.0
 	github.com/labstack/echo/v4 v4.16.1
@@ -16,7 +16,7 @@ require (
 	github.com/traPtitech/go-traq v0.0.0-20260305130843-fd44d800c38e
 	go.uber.org/mock v0.6.0
 	gorm.io/driver/mysql v1.6.0
-	gorm.io/gorm v1.31.1
+	gorm.io/gorm v1.31.2
 )
 
 require (
