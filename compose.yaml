@@ -57,7 +57,7 @@ services:
         target: /openapi/
 
   adminer:
-    image: adminer:5.4.2@sha256:af4b73ddc41b7f7bb5e614eef1f35ba998307be2c8d1c54bf4890e8b946c6e67
+    image: adminer:6.3.1@sha256:7fee0b5a0992f5641b47d4dc788468dbf044fd0487a57500b349f135dbd65886
     ports:
       - "${ADMINER_PORT:-8082}:8080"
     environment:
