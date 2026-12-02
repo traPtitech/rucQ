@@ -26,7 +26,7 @@ services:
           path: .
 
   mariadb:
-    image: mariadb:11.8.6-noble@sha256:78a5047d3ba33975f183f183c2464cc7f1eab13ec8667e57cc9a5821d6da7577
+    image: mariadb:11.8.10-noble@sha256:73c35e8483b56390cc98f8d6d9840244bd03c929aea7109490641b9389a18088
     ports:
       - "${MARIADB_PORT:-3306}:3306"
     environment:
