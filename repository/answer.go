@@ -3,9 +3,12 @@ package repository
 
 import (
 	"context"
+	"errors"
 
 	"github.com/traPtitech/rucQ/model"
 )
+
+var ErrAnswerNotFound = errors.New("answer not found")
 
 type GetAnswersQuery struct {
 	UserID                 *string

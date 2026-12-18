@@ -495,6 +495,37 @@ func TestPutAnswer(t *testing.T) {
 			Status(http.StatusForbidden).JSON().Object().
 			Value("message").String().IsEqual("You don't have permission to edit this answer")
 	})
+
+	t.Run("NotFound when updating non-existent answer", func(t *testing.T) {
+		t.Parallel()
+
+		h := setup(t)
+		userID := random.AlphaNumericString(t, 32)
+		answerID := uint(random.PositiveInt(t))
+		questionID := random.PositiveInt(t)
+		newContent := random.AlphaNumericString(t, 50)
+
+		h.repo.MockAnswerRepository.EXPECT().
+			GetAnswerByID(gomock.Any(), answerID).
+			Return(nil, repository.ErrAnswerNotFound).
+			Times(1)
+
+		reqBody := api.FreeTextAnswerRequest{
+			Type:       api.FreeTextAnswerRequestTypeFreeText,
+			QuestionId: questionID,
+			Content:    newContent,
+		}
+		var req api.AnswerRequest
+		err := req.FromFreeTextAnswerRequest(reqBody)
+		require.NoError(t, err)
+
+		h.expect.PUT("/api/answers/{answerId}", answerID).
+			WithJSON(api.PutAnswerJSONRequestBody(req)).
+			WithHeader("X-Forwarded-User", userID).
+			Expect().
+			Status(http.StatusNotFound).JSON().Object().
+			Value("message").String().IsEqual("Answer not found")
+	})
 }
 
 func TestAdminGetAnswers(t *testing.T) {
@@ -1184,6 +1215,48 @@ func TestAdminPutAnswer(t *testing.T) {
 			option.Value("id").Number().IsEqual(optionID)
 			option.Value("content").String().NotEmpty()
 		}
+	})
+
+	t.Run("NotFound - Update Non-Existent Answer", func(t *testing.T) {
+		t.Parallel()
+
+		h := setup(t)
+		userID := random.AlphaNumericString(t, 32)
+		answerID := random.PositiveInt(t)
+		questionID := random.PositiveInt(t)
+		updatedContent := random.AlphaNumericString(t, 50)
+
+		// スタッフユーザーを設定
+		staffUser := &model.User{
+			ID:      userID,
+			IsStaff: true,
+		}
+
+		h.repo.MockUserRepository.EXPECT().
+			GetOrCreateUser(gomock.Any(), userID).
+			Return(staffUser, nil).
+			Times(1)
+
+		h.repo.MockAnswerRepository.EXPECT().
+			GetAnswerByID(gomock.Any(), uint(answerID)).
+			Return(nil, repository.ErrAnswerNotFound).
+			Times(1)
+
+		reqBody := api.FreeTextAnswerRequest{
+			Type:       api.FreeTextAnswerRequestTypeFreeText,
+			QuestionId: questionID,
+			Content:    updatedContent,
+		}
+		var req api.AnswerRequest
+		err := req.FromFreeTextAnswerRequest(reqBody)
+		require.NoError(t, err)
+
+		h.expect.PUT("/api/admin/answers/{answerId}", answerID).
+			WithHeader("X-Forwarded-User", userID).
+			WithJSON(req).
+			Expect().
+			Status(http.StatusNotFound).JSON().Object().
+			Value("message").String().IsEqual("Answer not found")
 	})
 }
 
