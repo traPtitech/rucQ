@@ -46,6 +46,10 @@ func (r *Repository) GetAnswerByID(ctx context.Context, id uint) (*model.Answer,
 		First(ctx)
 
 	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, repository.ErrAnswerNotFound
+		}
+
 		return nil, err
 	}
 
