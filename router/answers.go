@@ -132,7 +132,7 @@ func (s *Server) PutAnswer(
 	oldAnswer, err := s.repo.GetAnswerByID(e.Request().Context(), uint(answerID))
 
 	if err != nil {
-		if errors.Is(err, model.ErrNotFound) {
+		if errors.Is(err, repository.ErrAnswerNotFound) {
 			return echo.NewHTTPError(http.StatusNotFound, "Answer not found")
 		}
 
@@ -407,7 +407,7 @@ func (s *Server) AdminPutAnswer(
 	oldAnswer, err := s.repo.GetAnswerByID(e.Request().Context(), uint(answerID))
 
 	if err != nil {
-		if errors.Is(err, model.ErrNotFound) {
+		if errors.Is(err, repository.ErrAnswerNotFound) {
 			return echo.NewHTTPError(http.StatusNotFound, "Answer not found")
 		}
 

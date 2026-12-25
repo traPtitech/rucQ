@@ -265,6 +265,24 @@ func TestCreateAnswer(t *testing.T) {
 	})
 }
 
+func TestGetAnswerByID(t *testing.T) {
+	t.Parallel()
+
+	t.Run("Failure_NonExistentAnswer", func(t *testing.T) {
+		t.Parallel()
+
+		r := setup(t)
+		nonExistentAnswerID := uint(random.PositiveInt(t))
+
+		answer, err := r.GetAnswerByID(t.Context(), nonExistentAnswerID)
+
+		assert.Nil(t, answer)
+		if assert.Error(t, err) {
+			assert.ErrorIs(t, err, repository.ErrAnswerNotFound)
+		}
+	})
+}
+
 func TestGetAnswers(t *testing.T) {
 	t.Parallel()
 

@@ -383,6 +383,7 @@ func TestActivityServiceImpl_GetActivities(t *testing.T) {
 					assert.Equal(t, userID, *query.UserID)
 				}
 				assert.True(t, query.IncludePrivateAnswers)
+				assert.True(t, query.IncludeNonParticipants)
 				return answers, nil
 			})
 

@@ -26,7 +26,7 @@ services:
           path: .
 
   mariadb:
-    image: mariadb:11.8.6-noble@sha256:78a5047d3ba33975f183f183c2464cc7f1eab13ec8667e57cc9a5821d6da7577
+    image: mariadb:11.8.10-noble@sha256:73c35e8483b56390cc98f8d6d9840244bd03c929aea7109490641b9389a18088
     ports:
       - "${MARIADB_PORT:-3306}:3306"
     environment:
@@ -46,7 +46,7 @@ services:
       retries: 10
 
   swagger:
-    image: swaggerapi/swagger-ui:v5.32.1@sha256:74e37eb854b2cec5a8bcfdc4b0604a0354fbbf7209b68c3357d3221286bcb1dc
+    image: swaggerapi/swagger-ui:v5.36.0@sha256:a6c9dae9b7bf7aa691ad8cf76574d0a9c3c8ce6e0d3946d6bb55acc36f24c4e5
     ports:
       - "${SWAGGER_PORT:-8081}:8080"
     environment:
@@ -57,7 +57,7 @@ services:
         target: /openapi/
 
   adminer:
-    image: adminer:5.4.2@sha256:af4b73ddc41b7f7bb5e614eef1f35ba998307be2c8d1c54bf4890e8b946c6e67
+    image: adminer:6.3.1@sha256:7fee0b5a0992f5641b47d4dc788468dbf044fd0487a57500b349f135dbd65886
     ports:
       - "${ADMINER_PORT:-8082}:8080"
     environment:
@@ -67,7 +67,7 @@ services:
         condition: service_healthy
 
   caddy:
-    image: caddy:2.11.2-alpine@sha256:834468128c7696cec0ceea6172f7d692daf645ae51983ca76e39da54a97c570d
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     env_file:
       - path: .env
         required: false
