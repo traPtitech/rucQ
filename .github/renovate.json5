@@ -23,6 +23,7 @@
     }
   ],
   "postUpdateOptions": [
+    "goGenerate",
     "gomodTidy"
   ],
   "schedule": [
