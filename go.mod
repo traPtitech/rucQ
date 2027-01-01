@@ -8,7 +8,7 @@ require (
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/jinzhu/copier v0.4.0
 	github.com/labstack/echo/v4 v4.16.6
-	github.com/oapi-codegen/runtime v1.9.1
+	github.com/oapi-codegen/runtime v1.10.1
 	github.com/sesopenko/genericpubsub v1.0.1
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.45.0
