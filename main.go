@@ -132,9 +132,11 @@ func main() {
 			}
 		}
 
-		e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
-			AllowOrigins: allowOrigins,
-		}))
+		if len(allowOrigins) > 0 {
+			e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
+				AllowOrigins: allowOrigins,
+			}))
+		}
 	}
 
 	// botがtraQからのイベントを受け取るエンドポイントを設定
