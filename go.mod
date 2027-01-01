@@ -15,7 +15,7 @@ require (
 	github.com/testcontainers/testcontainers-go/modules/compose v0.45.0
 	github.com/traPtitech/go-traq v0.0.0-20261116104459-4133eadfad06
 	go.uber.org/mock v0.6.0
-	gorm.io/driver/mysql v1.6.0
+	gorm.io/driver/mysql v1.6.1
 	gorm.io/gorm v1.31.2
 )
 
