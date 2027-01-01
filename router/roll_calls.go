@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
@@ -14,7 +14,7 @@ import (
 	"github.com/traPtitech/rucQ/repository"
 )
 
-func (s *Server) GetRollCalls(e echo.Context, campID api.CampId) error {
+func (s *Server) GetRollCalls(e *echo.Context, campID api.CampId) error {
 	rollCalls, err := s.repo.GetRollCalls(e.Request().Context(), uint(campID))
 
 	if err != nil {
@@ -22,22 +22,20 @@ func (s *Server) GetRollCalls(e echo.Context, campID api.CampId) error {
 			return echo.NewHTTPError(http.StatusNotFound, "Camp not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get roll calls: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get roll calls: %w", err))
 	}
 
 	res, err := converter.Convert[[]api.RollCallResponse](rollCalls)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert roll calls: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to convert roll calls: %w", err))
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
 func (s *Server) AdminPostRollCall(
-	e echo.Context,
+	e *echo.Context,
 	campID api.CampId,
 	params api.AdminPostRollCallParams,
 ) error {
@@ -48,8 +46,7 @@ func (s *Server) AdminPostRollCall(
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	if !user.IsStaff {
@@ -65,8 +62,9 @@ func (s *Server) AdminPostRollCall(
 	rollCall, err := converter.Convert[model.RollCall](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	rollCall.CampID = uint(campID)
@@ -88,21 +86,19 @@ func (s *Server) AdminPostRollCall(
 			return echo.NewHTTPError(http.StatusBadRequest, "One or more subject users not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create roll call: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to create roll call: %w", err))
 	}
 
 	res, err := converter.Convert[api.RollCallResponse](rollCall)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert roll call: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to convert roll call: %w", err))
 	}
 
 	return e.JSON(http.StatusCreated, res)
 }
 
-func (s *Server) GetRollCallReactions(e echo.Context, rollCallID api.RollCallId) error {
+func (s *Server) GetRollCallReactions(e *echo.Context, rollCallID api.RollCallId) error {
 	reactions, err := s.repo.GetRollCallReactions(e.Request().Context(), uint(rollCallID))
 
 	if err != nil {
@@ -110,22 +106,24 @@ func (s *Server) GetRollCallReactions(e echo.Context, rollCallID api.RollCallId)
 			return echo.NewHTTPError(http.StatusNotFound, "Roll call not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get roll call reactions: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get roll call reactions: %w", err),
+		)
 	}
 
 	res, err := converter.Convert[[]api.RollCallReactionResponse](reactions)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert roll call reactions: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert roll call reactions: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
 func (s *Server) PostRollCallReaction(
-	e echo.Context,
+	e *echo.Context,
 	rollCallID api.RollCallId,
 	params api.PostRollCallReactionParams,
 ) error {
@@ -136,8 +134,7 @@ func (s *Server) PostRollCallReaction(
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	var req api.PostRollCallReactionJSONRequestBody
@@ -149,8 +146,9 @@ func (s *Server) PostRollCallReaction(
 	reaction, err := converter.Convert[model.RollCallReaction](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	reaction.RollCallID = uint(rollCallID)
@@ -164,8 +162,9 @@ func (s *Server) PostRollCallReaction(
 			return echo.NewHTTPError(http.StatusConflict, "Roll call reaction already exists")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create roll call reaction: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to create roll call reaction: %w", err),
+		)
 	}
 
 	var eventData api.RollCallReactionEvent
@@ -176,8 +175,7 @@ func (s *Server) PostRollCallReaction(
 		UserId:  user.ID,
 		Content: reaction.Content,
 	}); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create event data: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to create event data: %w", err))
 	}
 
 	go s.reactionPubSub.Send(reactionEvent{
@@ -188,15 +186,16 @@ func (s *Server) PostRollCallReaction(
 	res, err := converter.Convert[api.RollCallReactionResponse](reaction)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert roll call reaction: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert roll call reaction: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusCreated, res)
 }
 
 func (s *Server) PutReaction(
-	e echo.Context,
+	e *echo.Context,
 	reactionID api.ReactionId,
 	params api.PutReactionParams,
 ) error {
@@ -212,8 +211,9 @@ func (s *Server) PutReaction(
 			return echo.NewHTTPError(http.StatusNotFound, "Reaction not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get roll call reaction: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get roll call reaction: %w", err),
+		)
 	}
 
 	// ユーザーの所有者チェック
@@ -230,8 +230,9 @@ func (s *Server) PutReaction(
 	updateData, err := converter.Convert[model.RollCallReaction](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	if err := s.repo.UpdateRollCallReaction(
@@ -239,16 +240,18 @@ func (s *Server) PutReaction(
 		uint(reactionID),
 		&updateData,
 	); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to update roll call reaction: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to update roll call reaction: %w", err),
+		)
 	}
 
 	// 更新後のデータを取得
 	updatedReaction, err := s.repo.GetRollCallReactionByID(e.Request().Context(), uint(reactionID))
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get updated roll call reaction: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get updated roll call reaction: %w", err),
+		)
 	}
 
 	var eventData api.RollCallReactionEvent
@@ -259,8 +262,7 @@ func (s *Server) PutReaction(
 		UserId:  updatedReaction.UserID,
 		Content: updatedReaction.Content,
 	}); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create event data: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to create event data: %w", err))
 	}
 
 	go s.reactionPubSub.Send(reactionEvent{
@@ -271,15 +273,16 @@ func (s *Server) PutReaction(
 	res, err := converter.Convert[api.RollCallReactionResponse](*updatedReaction)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert roll call reaction: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert roll call reaction: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
 func (s *Server) DeleteReaction(
-	e echo.Context,
+	e *echo.Context,
 	reactionID api.ReactionId,
 	params api.DeleteReactionParams,
 ) error {
@@ -295,8 +298,9 @@ func (s *Server) DeleteReaction(
 			return echo.NewHTTPError(http.StatusNotFound, "Reaction not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get roll call reaction: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get roll call reaction: %w", err),
+		)
 	}
 
 	// ユーザーの所有者チェック
@@ -305,8 +309,9 @@ func (s *Server) DeleteReaction(
 	}
 
 	if err := s.repo.DeleteRollCallReaction(e.Request().Context(), uint(reactionID)); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to delete roll call reaction: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to delete roll call reaction: %w", err),
+		)
 	}
 
 	var eventData api.RollCallReactionEvent
@@ -316,8 +321,7 @@ func (s *Server) DeleteReaction(
 		Type:   api.Deleted,
 		UserId: existingReaction.UserID,
 	}); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create event data: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to create event data: %w", err))
 	}
 
 	go s.reactionPubSub.Send(reactionEvent{
@@ -328,12 +332,16 @@ func (s *Server) DeleteReaction(
 	return e.NoContent(http.StatusNoContent)
 }
 
-func (s *Server) StreamRollCallReactions(e echo.Context, rollCallID api.RollCallId) error {
+func (s *Server) StreamRollCallReactions(e *echo.Context, rollCallID api.RollCallId) error {
 	res := e.Response()
+	rc := http.NewResponseController(res)
 
 	res.Header().Set(echo.HeaderContentType, "text/event-stream")
 	res.WriteHeader(http.StatusOK)
-	res.Flush()
+
+	if err := rc.Flush(); err != nil {
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to flush response: %w", err))
+	}
 
 	sub := s.reactionPubSub.Subscribe(e.Request().Context(), maxReactionEventBuffer)
 
@@ -352,7 +360,9 @@ func (s *Server) StreamRollCallReactions(e echo.Context, rollCallID api.RollCall
 				return nil
 			}
 
-			res.Flush()
+			if err := rc.Flush(); err != nil {
+				return nil
+			}
 
 		case event, ok := <-sub:
 			if !ok {
@@ -366,16 +376,22 @@ func (s *Server) StreamRollCallReactions(e echo.Context, rollCallID api.RollCall
 			b, err := event.data.MarshalJSON()
 
 			if err != nil {
-				return echo.NewHTTPError(http.StatusInternalServerError).
-					SetInternal(fmt.Errorf("failed to marshal event data: %w", err))
+				return echo.ErrInternalServerError.Wrap(
+					fmt.Errorf("failed to marshal event data: %w", err),
+				)
 			}
 
 			if _, err := fmt.Fprintf(res, "data: %s\n\n", b); err != nil {
-				return echo.NewHTTPError(http.StatusInternalServerError).
-					SetInternal(fmt.Errorf("failed to write event data: %w", err))
+				return echo.ErrInternalServerError.Wrap(
+					fmt.Errorf("failed to write event data: %w", err),
+				)
 			}
 
-			res.Flush()
+			if err := rc.Flush(); err != nil {
+				return echo.ErrInternalServerError.Wrap(
+					fmt.Errorf("failed to flush event data: %w", err),
+				)
+			}
 		}
 	}
 }

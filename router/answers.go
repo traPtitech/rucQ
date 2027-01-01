@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
@@ -16,7 +16,7 @@ import (
 )
 
 func (s *Server) GetMyAnswers(
-	e echo.Context,
+	e *echo.Context,
 	questionGroupId api.QuestionGroupId,
 	params api.GetMyAnswersParams,
 ) error {
@@ -35,21 +35,21 @@ func (s *Server) GetMyAnswers(
 			return echo.NewHTTPError(http.StatusNotFound, "Question group not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get answers: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get answers: %w", err))
 	}
 
 	res, err := converter.Convert[[]api.AnswerResponse](answers)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
-func (s *Server) GetAnswers(e echo.Context, questionID api.QuestionId) error {
+func (s *Server) GetAnswers(e *echo.Context, questionID api.QuestionId) error {
 	uintQuestionID := uint(questionID)
 	query := repository.GetAnswersQuery{
 		QuestionID:            &uintQuestionID,
@@ -67,22 +67,22 @@ func (s *Server) GetAnswers(e echo.Context, questionID api.QuestionId) error {
 			return echo.NewHTTPError(http.StatusForbidden, "Question is not public")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get public answers: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get public answers: %w", err))
 	}
 
 	res, err := converter.Convert[[]api.AnswerResponse](answers)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
 func (s *Server) PostAnswers(
-	e echo.Context,
+	e *echo.Context,
 	_ api.QuestionGroupId,
 	params api.PostAnswersParams,
 ) error {
@@ -95,8 +95,9 @@ func (s *Server) PostAnswers(
 	answers, err := converter.Convert[[]model.Answer](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	for i := range answers {
@@ -104,15 +105,15 @@ func (s *Server) PostAnswers(
 	}
 
 	if err := s.repo.CreateAnswers(e.Request().Context(), &answers); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create answers: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to create answers: %w", err))
 	}
 
 	res, err := converter.Convert[[]api.AnswerResponse](answers)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusCreated, res)
@@ -120,7 +121,7 @@ func (s *Server) PostAnswers(
 
 // PutAnswer アンケート回答編集
 func (s *Server) PutAnswer(
-	e echo.Context,
+	e *echo.Context,
 	answerID api.AnswerId,
 	params api.PutAnswerParams,
 ) error {
@@ -136,8 +137,7 @@ func (s *Server) PutAnswer(
 			return echo.NewHTTPError(http.StatusNotFound, "Answer not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get answer: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get answer: %w", err))
 	}
 
 	if oldAnswer.UserID != *params.XForwardedUser {
@@ -156,13 +156,13 @@ func (s *Server) PutAnswer(
 	answer, err := converter.Convert[model.Answer](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	if err := s.repo.UpdateAnswer(e.Request().Context(), uint(answerID), &answer); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to update answer: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to update answer: %w", err))
 	}
 
 	// レスポンス作成のためにUserIDを設定
@@ -171,8 +171,9 @@ func (s *Server) PutAnswer(
 	res, err := converter.Convert[api.AnswerResponse](answer)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
@@ -180,7 +181,7 @@ func (s *Server) PutAnswer(
 
 // AdminGetAnswers 回答の一覧を取得（管理者用）
 func (s *Server) AdminGetAnswers(
-	e echo.Context,
+	e *echo.Context,
 	questionID api.QuestionId,
 	params api.AdminGetAnswersParams,
 ) error {
@@ -190,8 +191,7 @@ func (s *Server) AdminGetAnswers(
 	)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	if !user.IsStaff {
@@ -211,22 +211,22 @@ func (s *Server) AdminGetAnswers(
 			return echo.NewHTTPError(http.StatusNotFound, "Question not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get answers: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get answers: %w", err))
 	}
 
 	res, err := converter.Convert[[]api.AnswerResponse](answers)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
 func (s *Server) AdminGetAnswersForQuestionGroup(
-	e echo.Context,
+	e *echo.Context,
 	questionGroupID api.QuestionGroupId,
 	params api.AdminGetAnswersForQuestionGroupParams,
 ) error {
@@ -240,8 +240,7 @@ func (s *Server) AdminGetAnswersForQuestionGroup(
 	)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	if !user.IsStaff {
@@ -264,22 +263,22 @@ func (s *Server) AdminGetAnswersForQuestionGroup(
 			return echo.NewHTTPError(http.StatusNotFound, "Question group not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get answers: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get answers: %w", err))
 	}
 
 	res, err := converter.Convert[[]api.AnswerResponse](answers)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
 func (s *Server) AdminPostAnswer(
-	e echo.Context,
+	e *echo.Context,
 	userID api.UserId,
 	params api.AdminPostAnswerParams,
 ) error {
@@ -294,8 +293,7 @@ func (s *Server) AdminPostAnswer(
 	)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	if !user.IsStaff {
@@ -308,8 +306,9 @@ func (s *Server) AdminPostAnswer(
 	)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create target user: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get or create target user: %w", err),
+		)
 	}
 
 	var req api.AdminPostAnswerJSONRequestBody
@@ -321,8 +320,9 @@ func (s *Server) AdminPostAnswer(
 	answer, err := converter.Convert[model.Answer](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	// 対象ユーザーのIDを設定
@@ -334,8 +334,7 @@ func (s *Server) AdminPostAnswer(
 			return echo.NewHTTPError(http.StatusNotFound, "Question or option not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create answer: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to create answer: %w", err))
 	}
 
 	go func(newAnswer model.Answer) {
@@ -360,15 +359,16 @@ func (s *Server) AdminPostAnswer(
 	res, err := converter.Convert[api.AnswerResponse](answer)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusCreated, res)
 }
 
 func (s *Server) AdminPutAnswer(
-	e echo.Context,
+	e *echo.Context,
 	answerID api.AnswerId,
 	params api.AdminPutAnswerParams,
 ) error {
@@ -382,8 +382,7 @@ func (s *Server) AdminPutAnswer(
 	)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	if !user.IsStaff {
@@ -399,8 +398,9 @@ func (s *Server) AdminPutAnswer(
 	answer, err := converter.Convert[model.Answer](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	// 変更前の回答を取得
@@ -411,13 +411,11 @@ func (s *Server) AdminPutAnswer(
 			return echo.NewHTTPError(http.StatusNotFound, "Answer not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get answer: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get answer: %w", err))
 	}
 
 	if err := s.repo.UpdateAnswer(e.Request().Context(), uint(answerID), &answer); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to update answer: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to update answer: %w", err))
 	}
 
 	// 回答者にDMを送信（非同期）
@@ -443,8 +441,9 @@ func (s *Server) AdminPutAnswer(
 	res, err := converter.Convert[api.AnswerResponse](answer)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)

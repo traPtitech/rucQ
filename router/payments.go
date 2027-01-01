@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
@@ -15,15 +15,14 @@ import (
 
 // AdminGetPayments 支払い情報の一覧を取得（管理者用）
 func (s *Server) AdminGetPayments(
-	e echo.Context,
+	e *echo.Context,
 	campID api.CampId,
 	params api.AdminGetPaymentsParams,
 ) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	if !user.IsStaff {
@@ -33,15 +32,15 @@ func (s *Server) AdminGetPayments(
 	payments, err := s.repo.GetPayments(e.Request().Context(), uint(campID))
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get payments: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get payments: %w", err))
 	}
 
 	response, err := converter.Convert[[]api.PaymentResponse](payments)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert payments to response: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert payments to response: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, response)
@@ -49,15 +48,14 @@ func (s *Server) AdminGetPayments(
 
 // AdminPostPayment 支払い情報を作成（管理者用）
 func (s *Server) AdminPostPayment(
-	e echo.Context,
+	e *echo.Context,
 	campID api.CampId,
 	params api.AdminPostPaymentParams,
 ) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	if !user.IsStaff {
@@ -69,8 +67,7 @@ func (s *Server) AdminPostPayment(
 			return echo.NewHTTPError(http.StatusNotFound, "Camp not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get camp: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get camp: %w", err))
 	}
 
 	var req api.AdminPostPaymentJSONRequestBody
@@ -82,8 +79,9 @@ func (s *Server) AdminPostPayment(
 	payment, err := converter.Convert[model.Payment](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request to model: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request to model: %w", err),
+		)
 	}
 
 	payment.CampID = uint(campID)
@@ -97,15 +95,15 @@ func (s *Server) AdminPostPayment(
 
 		return s.activityService.RecordPaymentCreated(ctx, tx, payment)
 	}); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(err)
+		return echo.ErrInternalServerError.Wrap(err)
 	}
 
 	res, err := converter.Convert[api.PaymentResponse](payment)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert model to response: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert model to response: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusCreated, res)
@@ -113,15 +111,14 @@ func (s *Server) AdminPostPayment(
 
 // AdminPutPayment 支払い情報を更新（管理者用）
 func (s *Server) AdminPutPayment(
-	e echo.Context,
+	e *echo.Context,
 	paymentID api.PaymentId,
 	params api.AdminPutPaymentParams,
 ) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	if !user.IsStaff {
@@ -137,8 +134,9 @@ func (s *Server) AdminPutPayment(
 	payment, err := converter.Convert[model.Payment](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request to model: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request to model: %w", err),
+		)
 	}
 
 	beforePayment, err := s.repo.GetPaymentByID(e.Request().Context(), uint(paymentID))
@@ -148,8 +146,7 @@ func (s *Server) AdminPutPayment(
 			return echo.ErrNotFound
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get payment: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get payment: %w", err))
 	}
 
 	ctx := e.Request().Context()
@@ -191,15 +188,15 @@ func (s *Server) AdminPutPayment(
 
 		return nil
 	}); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(err)
+		return echo.ErrInternalServerError.Wrap(err)
 	}
 
 	res, err := converter.Convert[api.PaymentResponse](updatedPayment)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert model to response: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert model to response: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)

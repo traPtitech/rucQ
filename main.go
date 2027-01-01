@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 	gormMysql "gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -38,6 +38,7 @@ func main() {
 	defer stop()
 
 	e := echo.New()
+	e.Logger = slog.Default()
 	user := os.Getenv("DB_USER")
 	password := os.Getenv("DB_PASSWORD")
 	host := os.Getenv("DB_HOST")
@@ -69,11 +70,10 @@ func main() {
 
 	e.Use(middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
 		HandleError: true,
-		LogError:    true,
 		LogMethod:   true,
 		LogStatus:   true,
 		LogURI:      true,
-		LogValuesFunc: func(c echo.Context, v middleware.RequestLoggerValues) error {
+		LogValuesFunc: func(c *echo.Context, v middleware.RequestLoggerValues) error {
 			logLevel := slog.LevelInfo
 			maxAttrs := 4
 			attrs := make([]slog.Attr, 0, maxAttrs)
@@ -91,18 +91,24 @@ func main() {
 					logLevel = slog.LevelError
 				}
 
-				var errorMessage any = v.Error.Error()
+				errorMessage := v.Error.Error()
 				var httpError *echo.HTTPError
 
 				if errors.As(v.Error, &httpError) {
-					errorMessage = httpError.Message
+					if httpError.Message != "" {
+						errorMessage = httpError.Message
+					} else {
+						errorMessage = http.StatusText(httpError.Code)
+					}
 
 					if v.Status == http.StatusInternalServerError {
-						errorMessage = httpError.Internal.Error()
+						if inner := httpError.Unwrap(); inner != nil {
+							errorMessage = inner.Error()
+						}
 					}
 				}
 
-				attrs = append(attrs, slog.Any("error", errorMessage))
+				attrs = append(attrs, slog.String("error", errorMessage))
 			}
 
 			slog.LogAttrs(
@@ -117,9 +123,14 @@ func main() {
 	}))
 
 	if isDev {
-		e.Use(middleware.CORS())
+		e.Use(middleware.CORS("*"))
 	} else {
-		allowOrigins := strings.Split(os.Getenv("RUCQ_CORS_ALLOW_ORIGINS"), ",")
+		var allowOrigins []string
+		for origin := range strings.SplitSeq(os.Getenv("RUCQ_CORS_ALLOW_ORIGINS"), ",") {
+			if trimmed := strings.TrimSpace(origin); trimmed != "" {
+				allowOrigins = append(allowOrigins, trimmed)
+			}
+		}
 
 		e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
 			AllowOrigins: allowOrigins,
@@ -147,29 +158,18 @@ func main() {
 		e,
 		router.NewServer(ctx, repo, activityService, notificationService, traqService, isDev),
 	)
-	srv := &http.Server{
-		Addr:    "0.0.0.0:8080",
-		Handler: e,
-	}
 
 	const shutdownTimeoutSeconds = 10
 
-	go func() {
-		if err := e.StartServer(srv); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			slog.Error("server error", slog.String("error", err.Error()))
-		}
-	}()
+	sc := echo.StartConfig{
+		Address:         "0.0.0.0:8080",
+		GracefulTimeout: shutdownTimeoutSeconds * time.Second,
+		OnShutdownError: func(err error) {
+			slog.Error("server forced to shutdown", slog.String("error", err.Error()))
+		},
+	}
 
-	<-ctx.Done()
-	slog.Info("shutting down server...")
-
-	shutdownCtx, cancel := context.WithTimeout(
-		context.Background(),
-		shutdownTimeoutSeconds*time.Second,
-	)
-	defer cancel()
-
-	if err := e.Shutdown(shutdownCtx); err != nil {
-		slog.Error("server forced to shutdown", slog.String("error", err.Error()))
+	if err := sc.Start(ctx, e); err != nil {
+		slog.Error("server error", slog.String("error", err.Error()))
 	}
 }

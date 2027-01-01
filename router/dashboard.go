@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
@@ -14,7 +14,7 @@ import (
 )
 
 func (s *Server) GetDashboard(
-	e echo.Context,
+	e *echo.Context,
 	campID api.CampId,
 	params api.GetDashboardParams,
 ) error {
@@ -31,8 +31,9 @@ func (s *Server) GetDashboard(
 			)
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to check camp participation: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to check camp participation: %w", err),
+		)
 	}
 
 	if !isParticipant {
@@ -50,16 +51,16 @@ func (s *Server) GetDashboard(
 	)
 
 	if err != nil && !errors.Is(err, repository.ErrPaymentNotFound) {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get payment: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get payment: %w", err))
 	}
 
 	if payment != nil {
 		apiPayment, err := converter.Convert[api.PaymentResponse](payment)
 
 		if err != nil {
-			return echo.NewHTTPError(http.StatusInternalServerError).
-				SetInternal(fmt.Errorf("failed to convert payment: %w", err))
+			return echo.ErrInternalServerError.Wrap(
+				fmt.Errorf("failed to convert payment: %w", err),
+			)
 		}
 
 		res.Payment = &apiPayment
@@ -68,16 +69,14 @@ func (s *Server) GetDashboard(
 	room, err := s.repo.GetRoomByUserID(e.Request().Context(), uint(campID), *params.XForwardedUser)
 
 	if err != nil && !errors.Is(err, repository.ErrRoomNotFound) {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get room: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get room: %w", err))
 	}
 
 	if room != nil {
 		apiRoom, err := converter.Convert[api.RoomResponse](room)
 
 		if err != nil {
-			return echo.NewHTTPError(http.StatusInternalServerError).
-				SetInternal(fmt.Errorf("failed to convert room: %w", err))
+			return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to convert room: %w", err))
 		}
 
 		res.Room = &apiRoom

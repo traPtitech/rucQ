@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
@@ -17,7 +17,7 @@ import (
 const roomStatusTopicMaxLength = 64
 
 func (s *Server) PutRoomStatus(
-	e echo.Context,
+	e *echo.Context,
 	roomID api.RoomId,
 	params api.PutRoomStatusParams,
 ) error {
@@ -36,8 +36,7 @@ func (s *Server) PutRoomStatus(
 		if errors.Is(err, repository.ErrRoomNotFound) {
 			return echo.ErrNotFound
 		}
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get room camp id: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get room camp id: %w", err))
 	}
 
 	isParticipant, err := s.repo.IsCampParticipant(
@@ -49,8 +48,9 @@ func (s *Server) PutRoomStatus(
 		if errors.Is(err, repository.ErrCampNotFound) {
 			return echo.ErrNotFound
 		}
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to check camp participation: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to check camp participation: %w", err),
+		)
 	}
 
 	if !isParticipant {
@@ -59,14 +59,14 @@ func (s *Server) PutRoomStatus(
 
 	_, err = s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	status, err := converter.Convert[model.RoomStatus](req)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request to room status: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request to room status: %w", err),
+		)
 	}
 
 	if err := s.repo.SetRoomStatus(
@@ -78,15 +78,14 @@ func (s *Server) PutRoomStatus(
 		if errors.Is(err, repository.ErrRoomNotFound) {
 			return echo.ErrNotFound
 		}
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to set room status: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to set room status: %w", err))
 	}
 
 	return e.NoContent(http.StatusNoContent)
 }
 
 func (s *Server) GetRoomStatusLogs(
-	e echo.Context,
+	e *echo.Context,
 	roomID api.RoomId,
 ) error {
 	logs, err := s.repo.GetRoomStatusLogs(e.Request().Context(), uint(roomID))
@@ -94,14 +93,16 @@ func (s *Server) GetRoomStatusLogs(
 		if errors.Is(err, repository.ErrRoomNotFound) {
 			return echo.ErrNotFound
 		}
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get room status logs: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get room status logs: %w", err),
+		)
 	}
 
 	res, err := converter.Convert[[]api.RoomStatusLog](logs)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert room status logs: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert room status logs: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
