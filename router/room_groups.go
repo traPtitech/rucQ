@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
@@ -13,7 +13,7 @@ import (
 	"github.com/traPtitech/rucQ/repository"
 )
 
-func (s *Server) GetRoomGroups(e echo.Context, campID api.CampId) error {
+func (s *Server) GetRoomGroups(e *echo.Context, campID api.CampId) error {
 	roomGroups, err := s.repo.GetRoomGroups(e.Request().Context(), uint(campID))
 
 	if err != nil {
@@ -21,30 +21,37 @@ func (s *Server) GetRoomGroups(e echo.Context, campID api.CampId) error {
 			return echo.NewHTTPError(http.StatusNotFound, "Camp not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get room groups (campId: %d): %w", campID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get room groups (campId: %d): %w", campID, err),
+		)
 	}
 
 	res, err := converter.Convert[[]api.RoomGroupResponse](roomGroups)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
 func (s *Server) AdminPostRoomGroup(
-	e echo.Context,
+	e *echo.Context,
 	campID api.CampId,
 	params api.AdminPostRoomGroupParams,
 ) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user (userId: %s): %w", *params.XForwardedUser, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf(
+				"failed to get or create user (userId: %s): %w",
+				*params.XForwardedUser,
+				err,
+			),
+		)
 	}
 
 	if !user.IsStaff {
@@ -60,8 +67,9 @@ func (s *Server) AdminPostRoomGroup(
 	roomGroup, err := converter.Convert[model.RoomGroup](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	roomGroup.CampID = uint(campID)
@@ -78,29 +86,36 @@ func (s *Server) AdminPostRoomGroup(
 			)
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create room group (campID: %d): %w", campID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to create room group (campID: %d): %w", campID, err),
+		)
 	}
 
 	res, err := converter.Convert[api.RoomGroupResponse](roomGroup)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusCreated, res)
 }
 
 func (s *Server) AdminPutRoomGroup(
-	e echo.Context,
+	e *echo.Context,
 	roomGroupID api.RoomGroupId,
 	params api.AdminPutRoomGroupParams,
 ) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user (userId: %s): %w", *params.XForwardedUser, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf(
+				"failed to get or create user (userId: %s): %w",
+				*params.XForwardedUser,
+				err,
+			),
+		)
 	}
 
 	if !user.IsStaff {
@@ -115,8 +130,9 @@ func (s *Server) AdminPutRoomGroup(
 
 	roomGroup, err := converter.Convert[model.RoomGroup](req)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	if err := s.repo.UpdateRoomGroup(
@@ -128,37 +144,45 @@ func (s *Server) AdminPutRoomGroup(
 			return echo.NewHTTPError(http.StatusNotFound, "Room group not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to update room group (roomGroupID: %d): %w", roomGroupID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to update room group (roomGroupID: %d): %w", roomGroupID, err),
+		)
 	}
 
 	updatedRoomGroup, err := s.repo.GetRoomGroupByID(e.Request().Context(), uint(roomGroupID))
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get room group by ID: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get room group by ID: %w", err),
+		)
 	}
 
 	res, err := converter.Convert[api.RoomGroupResponse](updatedRoomGroup)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert response body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert response body: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
 func (s *Server) AdminDeleteRoomGroup(
-	e echo.Context,
+	e *echo.Context,
 	roomGroupID api.RoomGroupId,
 	params api.AdminDeleteRoomGroupParams,
 ) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user (userId: %s): %w", *params.XForwardedUser, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf(
+				"failed to get or create user (userId: %s): %w",
+				*params.XForwardedUser,
+				err,
+			),
+		)
 	}
 
 	if !user.IsStaff {
@@ -170,8 +194,9 @@ func (s *Server) AdminDeleteRoomGroup(
 			return echo.NewHTTPError(http.StatusNotFound, "Room group not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to delete room group (roomGroupID: %d): %w", roomGroupID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to delete room group (roomGroupID: %d): %w", roomGroupID, err),
+		)
 	}
 
 	return e.NoContent(http.StatusNoContent)

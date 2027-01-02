@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
@@ -13,15 +13,20 @@ import (
 )
 
 func (s *Server) AdminDeleteQuestion(
-	e echo.Context,
+	e *echo.Context,
 	questionID api.QuestionId,
 	params api.AdminDeleteQuestionParams,
 ) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user (userId: %s): %w", *params.XForwardedUser, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf(
+				"failed to get or create user (userId: %s): %w",
+				*params.XForwardedUser,
+				err,
+			),
+		)
 	}
 
 	if !user.IsStaff {
@@ -33,23 +38,29 @@ func (s *Server) AdminDeleteQuestion(
 			return echo.NewHTTPError(http.StatusNotFound, "Question not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to delete question (questionId: %d): %w", questionID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to delete question (questionId: %d): %w", questionID, err),
+		)
 	}
 
 	return e.NoContent(http.StatusNoContent)
 }
 
 func (s *Server) AdminPostQuestion(
-	e echo.Context,
+	e *echo.Context,
 	questionGroupID api.QuestionGroupId,
 	params api.AdminPostQuestionParams,
 ) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user (userId: %s): %w", *params.XForwardedUser, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf(
+				"failed to get or create user (userId: %s): %w",
+				*params.XForwardedUser,
+				err,
+			),
+		)
 	}
 
 	if !user.IsStaff {
@@ -65,37 +76,45 @@ func (s *Server) AdminPostQuestion(
 	question, err := converter.Convert[model.Question](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request to model: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request to model: %w", err),
+		)
 	}
 
 	question.QuestionGroupID = uint(questionGroupID)
 
 	if err := s.repo.CreateQuestion(&question); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create question (questionGroupId: %d): %w", questionGroupID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to create question (questionGroupId: %d): %w", questionGroupID, err),
+		)
 	}
 
 	res, err := converter.Convert[api.QuestionResponse](question)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert model to response: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert model to response: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusCreated, res)
 }
 
 func (s *Server) AdminPutQuestion(
-	e echo.Context,
+	e *echo.Context,
 	questionID api.QuestionId,
 	params api.AdminPutQuestionParams,
 ) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user (userId: %s): %w", *params.XForwardedUser, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf(
+				"failed to get or create user (userId: %s): %w",
+				*params.XForwardedUser,
+				err,
+			),
+		)
 	}
 
 	if !user.IsStaff {
@@ -111,8 +130,9 @@ func (s *Server) AdminPutQuestion(
 	requestQuestion, err := converter.Convert[model.Question](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request to model: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request to model: %w", err),
+		)
 	}
 
 	// 既存の質問を取得
@@ -123,8 +143,9 @@ func (s *Server) AdminPutQuestion(
 			return echo.NewHTTPError(http.StatusNotFound, "Question not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get question (questionId: %d): %w", questionID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get question (questionId: %d): %w", questionID, err),
+		)
 	}
 
 	// typeは変更できない
@@ -143,15 +164,17 @@ func (s *Server) AdminPutQuestion(
 			return echo.NewHTTPError(http.StatusNotFound, "Question not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to update question (questionId: %d): %w", questionID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to update question (questionId: %d): %w", questionID, err),
+		)
 	}
 
 	res, err := converter.Convert[api.QuestionResponse](requestQuestion)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert model to response: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert model to response: %w", err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, &res)

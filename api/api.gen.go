@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
@@ -2726,178 +2726,178 @@ func (t *RollCallReactionEvent) UnmarshalJSON(b []byte) error {
 type ServerInterface interface {
 	// 管理者が回答を更新
 	// (PUT /api/admin/answers/{answerId})
-	AdminPutAnswer(ctx echo.Context, answerId AnswerId, params AdminPutAnswerParams) error
+	AdminPutAnswer(ctx *echo.Context, answerId AnswerId, params AdminPutAnswerParams) error
 	// 合宿を作成（管理者用）
 	// (POST /api/admin/camps)
-	AdminPostCamp(ctx echo.Context, params AdminPostCampParams) error
+	AdminPostCamp(ctx *echo.Context, params AdminPostCampParams) error
 	// 合宿を削除（管理者用）
 	// (DELETE /api/admin/camps/{campId})
-	AdminDeleteCamp(ctx echo.Context, campId CampId, params AdminDeleteCampParams) error
+	AdminDeleteCamp(ctx *echo.Context, campId CampId, params AdminDeleteCampParams) error
 	// 合宿を更新（管理者用）
 	// (PUT /api/admin/camps/{campId})
-	AdminPutCamp(ctx echo.Context, campId CampId, params AdminPutCampParams) error
+	AdminPutCamp(ctx *echo.Context, campId CampId, params AdminPutCampParams) error
 	// 画像をアップロード（管理者用）
 	// (POST /api/admin/camps/{campId}/images)
-	AdminPostImage(ctx echo.Context, campId CampId, params AdminPostImageParams) error
+	AdminPostImage(ctx *echo.Context, campId CampId, params AdminPostImageParams) error
 	// ユーザーを合宿に参加させる（管理者用）
 	// (POST /api/admin/camps/{campId}/participants)
-	AdminAddCampParticipant(ctx echo.Context, campId CampId, params AdminAddCampParticipantParams) error
+	AdminAddCampParticipant(ctx *echo.Context, campId CampId, params AdminAddCampParticipantParams) error
 	// ユーザーの参加を取り消す（管理者用）
 	// (DELETE /api/admin/camps/{campId}/participants/{userId})
-	AdminRemoveCampParticipant(ctx echo.Context, campId CampId, userId UserId, params AdminRemoveCampParticipantParams) error
+	AdminRemoveCampParticipant(ctx *echo.Context, campId CampId, userId UserId, params AdminRemoveCampParticipantParams) error
 	// 支払い情報の一覧を取得（管理者用）
 	// (GET /api/admin/camps/{campId}/payments)
-	AdminGetPayments(ctx echo.Context, campId CampId, params AdminGetPaymentsParams) error
+	AdminGetPayments(ctx *echo.Context, campId CampId, params AdminGetPaymentsParams) error
 	// 支払い情報を作成（管理者用）
 	// (POST /api/admin/camps/{campId}/payments)
-	AdminPostPayment(ctx echo.Context, campId CampId, params AdminPostPaymentParams) error
+	AdminPostPayment(ctx *echo.Context, campId CampId, params AdminPostPaymentParams) error
 	// 質問グループを作成（管理者用）
 	// (POST /api/admin/camps/{campId}/question-groups)
-	AdminPostQuestionGroup(ctx echo.Context, campId CampId, params AdminPostQuestionGroupParams) error
+	AdminPostQuestionGroup(ctx *echo.Context, campId CampId, params AdminPostQuestionGroupParams) error
 	// 点呼を作成（管理者用）
 	// (POST /api/admin/camps/{campId}/roll-calls)
-	AdminPostRollCall(ctx echo.Context, campId CampId, params AdminPostRollCallParams) error
+	AdminPostRollCall(ctx *echo.Context, campId CampId, params AdminPostRollCallParams) error
 	// 部屋グループを作成（管理者用）
 	// (POST /api/admin/camps/{campId}/room-groups)
-	AdminPostRoomGroup(ctx echo.Context, campId CampId, params AdminPostRoomGroupParams) error
+	AdminPostRoomGroup(ctx *echo.Context, campId CampId, params AdminPostRoomGroupParams) error
 	// 画像を削除（管理者用）
 	// (DELETE /api/admin/images/{imageId})
-	AdminDeleteImage(ctx echo.Context, imageId ImageId, params AdminDeleteImageParams) error
+	AdminDeleteImage(ctx *echo.Context, imageId ImageId, params AdminDeleteImageParams) error
 	// 支払い情報を更新（管理者用）
 	// (PUT /api/admin/payments/{paymentId})
-	AdminPutPayment(ctx echo.Context, paymentId PaymentId, params AdminPutPaymentParams) error
+	AdminPutPayment(ctx *echo.Context, paymentId PaymentId, params AdminPutPaymentParams) error
 	// 質問グループを削除（管理者用）
 	// (DELETE /api/admin/question-groups/{questionGroupId})
-	AdminDeleteQuestionGroup(ctx echo.Context, questionGroupId QuestionGroupId, params AdminDeleteQuestionGroupParams) error
+	AdminDeleteQuestionGroup(ctx *echo.Context, questionGroupId QuestionGroupId, params AdminDeleteQuestionGroupParams) error
 	// 質問グループを更新（管理者用）
 	// (PUT /api/admin/question-groups/{questionGroupId})
-	AdminPutQuestionGroupMetadata(ctx echo.Context, questionGroupId QuestionGroupId, params AdminPutQuestionGroupMetadataParams) error
+	AdminPutQuestionGroupMetadata(ctx *echo.Context, questionGroupId QuestionGroupId, params AdminPutQuestionGroupMetadataParams) error
 	// 質問グループに対する回答一覧を取得（管理者用）
 	// (GET /api/admin/question-groups/{questionGroupId}/answers)
-	AdminGetAnswersForQuestionGroup(ctx echo.Context, questionGroupId QuestionGroupId, params AdminGetAnswersForQuestionGroupParams) error
+	AdminGetAnswersForQuestionGroup(ctx *echo.Context, questionGroupId QuestionGroupId, params AdminGetAnswersForQuestionGroupParams) error
 	// 質問を追加
 	// (POST /api/admin/question-groups/{questionGroupId}/questions)
-	AdminPostQuestion(ctx echo.Context, questionGroupId QuestionGroupId, params AdminPostQuestionParams) error
+	AdminPostQuestion(ctx *echo.Context, questionGroupId QuestionGroupId, params AdminPostQuestionParams) error
 	// 質問を削除（管理者用）
 	// (DELETE /api/admin/questions/{questionId})
-	AdminDeleteQuestion(ctx echo.Context, questionId QuestionId, params AdminDeleteQuestionParams) error
+	AdminDeleteQuestion(ctx *echo.Context, questionId QuestionId, params AdminDeleteQuestionParams) error
 	// 質問を更新（管理者用）
 	// (PUT /api/admin/questions/{questionId})
-	AdminPutQuestion(ctx echo.Context, questionId QuestionId, params AdminPutQuestionParams) error
+	AdminPutQuestion(ctx *echo.Context, questionId QuestionId, params AdminPutQuestionParams) error
 	// 質問の回答を取得（管理者用）
 	// (GET /api/admin/questions/{questionId}/answers)
-	AdminGetAnswers(ctx echo.Context, questionId QuestionId, params AdminGetAnswersParams) error
+	AdminGetAnswers(ctx *echo.Context, questionId QuestionId, params AdminGetAnswersParams) error
 	// 部屋グループを削除（管理者用）
 	// (DELETE /api/admin/room-groups/{roomGroupId})
-	AdminDeleteRoomGroup(ctx echo.Context, roomGroupId RoomGroupId, params AdminDeleteRoomGroupParams) error
+	AdminDeleteRoomGroup(ctx *echo.Context, roomGroupId RoomGroupId, params AdminDeleteRoomGroupParams) error
 	// 部屋グループを更新（管理者用）
 	// (PUT /api/admin/room-groups/{roomGroupId})
-	AdminPutRoomGroup(ctx echo.Context, roomGroupId RoomGroupId, params AdminPutRoomGroupParams) error
+	AdminPutRoomGroup(ctx *echo.Context, roomGroupId RoomGroupId, params AdminPutRoomGroupParams) error
 	// 部屋を作成（管理者用）
 	// (POST /api/admin/rooms)
-	AdminPostRoom(ctx echo.Context, params AdminPostRoomParams) error
+	AdminPostRoom(ctx *echo.Context, params AdminPostRoomParams) error
 	// 部屋を削除（管理者用）
 	// (DELETE /api/admin/rooms/{roomId})
-	AdminDeleteRoom(ctx echo.Context, roomId RoomId, params AdminDeleteRoomParams) error
+	AdminDeleteRoom(ctx *echo.Context, roomId RoomId, params AdminDeleteRoomParams) error
 	// 部屋を更新（管理者用）
 	// (PUT /api/admin/rooms/{roomId})
-	AdminPutRoom(ctx echo.Context, roomId RoomId, params AdminPutRoomParams) error
+	AdminPutRoom(ctx *echo.Context, roomId RoomId, params AdminPutRoomParams) error
 	// ユーザー情報を取得（管理者用）
 	// (GET /api/admin/users/{userId})
-	AdminGetUser(ctx echo.Context, userId UserId, params AdminGetUserParams) error
+	AdminGetUser(ctx *echo.Context, userId UserId, params AdminGetUserParams) error
 	// ユーザーの情報を更新（主に合宿係の権限管理用）
 	// (PUT /api/admin/users/{userId})
-	AdminPutUser(ctx echo.Context, userId UserId, params AdminPutUserParams) error
+	AdminPutUser(ctx *echo.Context, userId UserId, params AdminPutUserParams) error
 	// ユーザーの回答を作成（管理者用）
 	// (POST /api/admin/users/{userId}/answers)
-	AdminPostAnswer(ctx echo.Context, userId UserId, params AdminPostAnswerParams) error
+	AdminPostAnswer(ctx *echo.Context, userId UserId, params AdminPostAnswerParams) error
 	// ユーザーにDMを送信（管理者用）
 	// (POST /api/admin/users/{userId}/messages)
-	AdminPostMessage(ctx echo.Context, userId UserId, params AdminPostMessageParams) error
+	AdminPostMessage(ctx *echo.Context, userId UserId, params AdminPostMessageParams) error
 	// 自分の回答を更新
 	// (PUT /api/answers/{answerId})
-	PutAnswer(ctx echo.Context, answerId AnswerId, params PutAnswerParams) error
+	PutAnswer(ctx *echo.Context, answerId AnswerId, params PutAnswerParams) error
 	// 合宿の一覧を取得
 	// (GET /api/camps)
-	GetCamps(ctx echo.Context) error
+	GetCamps(ctx *echo.Context) error
 	// アクティビティの一覧を取得
 	// (GET /api/camps/{campId}/activities)
-	GetActivities(ctx echo.Context, campId CampId, params GetActivitiesParams) error
+	GetActivities(ctx *echo.Context, campId CampId, params GetActivitiesParams) error
 	// イベントの一覧を取得
 	// (GET /api/camps/{campId}/events)
-	GetEvents(ctx echo.Context, campId CampId) error
+	GetEvents(ctx *echo.Context, campId CampId) error
 	// イベントを作成
 	// (POST /api/camps/{campId}/events)
-	PostEvent(ctx echo.Context, campId CampId, params PostEventParams) error
+	PostEvent(ctx *echo.Context, campId CampId, params PostEventParams) error
 	// 画像の一覧を取得
 	// (GET /api/camps/{campId}/images)
-	GetImages(ctx echo.Context, campId CampId) error
+	GetImages(ctx *echo.Context, campId CampId) error
 	// 自分の合宿参加情報を取得
 	// (GET /api/camps/{campId}/me)
-	GetDashboard(ctx echo.Context, campId CampId, params GetDashboardParams) error
+	GetDashboard(ctx *echo.Context, campId CampId, params GetDashboardParams) error
 	// 合宿の参加者一覧を取得
 	// (GET /api/camps/{campId}/participants)
-	GetCampParticipants(ctx echo.Context, campId CampId) error
+	GetCampParticipants(ctx *echo.Context, campId CampId) error
 	// 質問グループの一覧を取得
 	// (GET /api/camps/{campId}/question-groups)
-	GetQuestionGroups(ctx echo.Context, campId CampId) error
+	GetQuestionGroups(ctx *echo.Context, campId CampId) error
 	// 合宿の参加登録を解除
 	// (DELETE /api/camps/{campId}/register)
-	DeleteCampRegister(ctx echo.Context, campId CampId, params DeleteCampRegisterParams) error
+	DeleteCampRegister(ctx *echo.Context, campId CampId, params DeleteCampRegisterParams) error
 	// 合宿に参加登録
 	// (POST /api/camps/{campId}/register)
-	PostCampRegister(ctx echo.Context, campId CampId, params PostCampRegisterParams) error
+	PostCampRegister(ctx *echo.Context, campId CampId, params PostCampRegisterParams) error
 	// 点呼の一覧を取得
 	// (GET /api/camps/{campId}/roll-calls)
-	GetRollCalls(ctx echo.Context, campId CampId) error
+	GetRollCalls(ctx *echo.Context, campId CampId) error
 	// 部屋グループの一覧を取得
 	// (GET /api/camps/{campId}/room-groups)
-	GetRoomGroups(ctx echo.Context, campId CampId) error
+	GetRoomGroups(ctx *echo.Context, campId CampId) error
 	// イベントを削除
 	// (DELETE /api/events/{eventId})
-	DeleteEvent(ctx echo.Context, eventId EventId, params DeleteEventParams) error
+	DeleteEvent(ctx *echo.Context, eventId EventId, params DeleteEventParams) error
 	// イベントを更新
 	// (PUT /api/events/{eventId})
-	PutEvent(ctx echo.Context, eventId EventId, params PutEventParams) error
+	PutEvent(ctx *echo.Context, eventId EventId, params PutEventParams) error
 	// 画像を取得
 	// (GET /api/images/{imageId})
-	GetImage(ctx echo.Context, imageId ImageId) error
+	GetImage(ctx *echo.Context, imageId ImageId) error
 	// 自分の情報を取得
 	// (GET /api/me)
-	GetMe(ctx echo.Context, params GetMeParams) error
+	GetMe(ctx *echo.Context, params GetMeParams) error
 	// ある質問グループに対する自分の回答を取得
 	// (GET /api/me/question-groups/{questionGroupId}/answers)
-	GetMyAnswers(ctx echo.Context, questionGroupId QuestionGroupId, params GetMyAnswersParams) error
+	GetMyAnswers(ctx *echo.Context, questionGroupId QuestionGroupId, params GetMyAnswersParams) error
 	// 質問に回答する
 	// (POST /api/question-groups/{questionGroupId}/answers)
-	PostAnswers(ctx echo.Context, questionGroupId QuestionGroupId, params PostAnswersParams) error
+	PostAnswers(ctx *echo.Context, questionGroupId QuestionGroupId, params PostAnswersParams) error
 	// 質問の回答一覧を取得
 	// (GET /api/questions/{questionId}/answers)
-	GetAnswers(ctx echo.Context, questionId QuestionId) error
+	GetAnswers(ctx *echo.Context, questionId QuestionId) error
 	// リアクションを削除
 	// (DELETE /api/reactions/{reactionId})
-	DeleteReaction(ctx echo.Context, reactionId ReactionId, params DeleteReactionParams) error
+	DeleteReaction(ctx *echo.Context, reactionId ReactionId, params DeleteReactionParams) error
 	// リアクションを更新
 	// (PUT /api/reactions/{reactionId})
-	PutReaction(ctx echo.Context, reactionId ReactionId, params PutReactionParams) error
+	PutReaction(ctx *echo.Context, reactionId ReactionId, params PutReactionParams) error
 	// 点呼のリアクション一覧を取得
 	// (GET /api/roll-calls/{rollCallId}/reactions)
-	GetRollCallReactions(ctx echo.Context, rollCallId RollCallId) error
+	GetRollCallReactions(ctx *echo.Context, rollCallId RollCallId) error
 	// 点呼にリアクションを追加
 	// (POST /api/roll-calls/{rollCallId}/reactions)
-	PostRollCallReaction(ctx echo.Context, rollCallId RollCallId, params PostRollCallReactionParams) error
+	PostRollCallReaction(ctx *echo.Context, rollCallId RollCallId, params PostRollCallReactionParams) error
 	// 新たに作成されたリアクションをストリームで取得
 	// (GET /api/roll-calls/{rollCallId}/reactions/stream)
-	StreamRollCallReactions(ctx echo.Context, rollCallId RollCallId) error
+	StreamRollCallReactions(ctx *echo.Context, rollCallId RollCallId) error
 	// 部屋のステータスを設定・更新
 	// (PUT /api/rooms/{roomId}/status)
-	PutRoomStatus(ctx echo.Context, roomId RoomId, params PutRoomStatusParams) error
+	PutRoomStatus(ctx *echo.Context, roomId RoomId, params PutRoomStatusParams) error
 	// 部屋のステータス履歴を取得
 	// (GET /api/rooms/{roomId}/status-logs)
-	GetRoomStatusLogs(ctx echo.Context, roomId RoomId) error
+	GetRoomStatusLogs(ctx *echo.Context, roomId RoomId) error
 	// 合宿係の一覧を取得
 	// (GET /api/staffs)
-	GetStaffs(ctx echo.Context) error
+	GetStaffs(ctx *echo.Context) error
 }
 
 // ServerInterfaceWrapper converts echo contexts to parameters.
@@ -2906,7 +2906,7 @@ type ServerInterfaceWrapper struct {
 }
 
 // AdminPutAnswer converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPutAnswer(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPutAnswer(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "answerId" -------------
 	var answerId AnswerId
@@ -2942,7 +2942,7 @@ func (w *ServerInterfaceWrapper) AdminPutAnswer(ctx echo.Context) error {
 }
 
 // AdminPostCamp converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostCamp(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostCamp(ctx *echo.Context) error {
 	var err error
 
 	// Parameter object where we will unmarshal all parameters from the context
@@ -2971,7 +2971,7 @@ func (w *ServerInterfaceWrapper) AdminPostCamp(ctx echo.Context) error {
 }
 
 // AdminDeleteCamp converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminDeleteCamp(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminDeleteCamp(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3007,7 +3007,7 @@ func (w *ServerInterfaceWrapper) AdminDeleteCamp(ctx echo.Context) error {
 }
 
 // AdminPutCamp converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPutCamp(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPutCamp(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3043,7 +3043,7 @@ func (w *ServerInterfaceWrapper) AdminPutCamp(ctx echo.Context) error {
 }
 
 // AdminPostImage converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostImage(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostImage(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3079,7 +3079,7 @@ func (w *ServerInterfaceWrapper) AdminPostImage(ctx echo.Context) error {
 }
 
 // AdminAddCampParticipant converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminAddCampParticipant(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminAddCampParticipant(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3115,7 +3115,7 @@ func (w *ServerInterfaceWrapper) AdminAddCampParticipant(ctx echo.Context) error
 }
 
 // AdminRemoveCampParticipant converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminRemoveCampParticipant(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminRemoveCampParticipant(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3159,7 +3159,7 @@ func (w *ServerInterfaceWrapper) AdminRemoveCampParticipant(ctx echo.Context) er
 }
 
 // AdminGetPayments converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminGetPayments(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminGetPayments(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3195,7 +3195,7 @@ func (w *ServerInterfaceWrapper) AdminGetPayments(ctx echo.Context) error {
 }
 
 // AdminPostPayment converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostPayment(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostPayment(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3231,7 +3231,7 @@ func (w *ServerInterfaceWrapper) AdminPostPayment(ctx echo.Context) error {
 }
 
 // AdminPostQuestionGroup converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostQuestionGroup(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostQuestionGroup(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3267,7 +3267,7 @@ func (w *ServerInterfaceWrapper) AdminPostQuestionGroup(ctx echo.Context) error 
 }
 
 // AdminPostRollCall converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostRollCall(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostRollCall(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3303,7 +3303,7 @@ func (w *ServerInterfaceWrapper) AdminPostRollCall(ctx echo.Context) error {
 }
 
 // AdminPostRoomGroup converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostRoomGroup(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostRoomGroup(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -3339,7 +3339,7 @@ func (w *ServerInterfaceWrapper) AdminPostRoomGroup(ctx echo.Context) error {
 }
 
 // AdminDeleteImage converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminDeleteImage(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminDeleteImage(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "imageId" -------------
 	var imageId ImageId
@@ -3375,7 +3375,7 @@ func (w *ServerInterfaceWrapper) AdminDeleteImage(ctx echo.Context) error {
 }
 
 // AdminPutPayment converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPutPayment(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPutPayment(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "paymentId" -------------
 	var paymentId PaymentId
@@ -3411,7 +3411,7 @@ func (w *ServerInterfaceWrapper) AdminPutPayment(ctx echo.Context) error {
 }
 
 // AdminDeleteQuestionGroup converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminDeleteQuestionGroup(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminDeleteQuestionGroup(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionGroupId" -------------
 	var questionGroupId QuestionGroupId
@@ -3447,7 +3447,7 @@ func (w *ServerInterfaceWrapper) AdminDeleteQuestionGroup(ctx echo.Context) erro
 }
 
 // AdminPutQuestionGroupMetadata converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPutQuestionGroupMetadata(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPutQuestionGroupMetadata(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionGroupId" -------------
 	var questionGroupId QuestionGroupId
@@ -3483,7 +3483,7 @@ func (w *ServerInterfaceWrapper) AdminPutQuestionGroupMetadata(ctx echo.Context)
 }
 
 // AdminGetAnswersForQuestionGroup converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminGetAnswersForQuestionGroup(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminGetAnswersForQuestionGroup(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionGroupId" -------------
 	var questionGroupId QuestionGroupId
@@ -3525,7 +3525,7 @@ func (w *ServerInterfaceWrapper) AdminGetAnswersForQuestionGroup(ctx echo.Contex
 }
 
 // AdminPostQuestion converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostQuestion(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostQuestion(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionGroupId" -------------
 	var questionGroupId QuestionGroupId
@@ -3561,7 +3561,7 @@ func (w *ServerInterfaceWrapper) AdminPostQuestion(ctx echo.Context) error {
 }
 
 // AdminDeleteQuestion converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminDeleteQuestion(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminDeleteQuestion(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionId" -------------
 	var questionId QuestionId
@@ -3597,7 +3597,7 @@ func (w *ServerInterfaceWrapper) AdminDeleteQuestion(ctx echo.Context) error {
 }
 
 // AdminPutQuestion converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPutQuestion(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPutQuestion(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionId" -------------
 	var questionId QuestionId
@@ -3633,7 +3633,7 @@ func (w *ServerInterfaceWrapper) AdminPutQuestion(ctx echo.Context) error {
 }
 
 // AdminGetAnswers converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminGetAnswers(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminGetAnswers(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionId" -------------
 	var questionId QuestionId
@@ -3675,7 +3675,7 @@ func (w *ServerInterfaceWrapper) AdminGetAnswers(ctx echo.Context) error {
 }
 
 // AdminDeleteRoomGroup converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminDeleteRoomGroup(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminDeleteRoomGroup(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "roomGroupId" -------------
 	var roomGroupId RoomGroupId
@@ -3711,7 +3711,7 @@ func (w *ServerInterfaceWrapper) AdminDeleteRoomGroup(ctx echo.Context) error {
 }
 
 // AdminPutRoomGroup converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPutRoomGroup(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPutRoomGroup(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "roomGroupId" -------------
 	var roomGroupId RoomGroupId
@@ -3747,7 +3747,7 @@ func (w *ServerInterfaceWrapper) AdminPutRoomGroup(ctx echo.Context) error {
 }
 
 // AdminPostRoom converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostRoom(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostRoom(ctx *echo.Context) error {
 	var err error
 
 	// Parameter object where we will unmarshal all parameters from the context
@@ -3776,7 +3776,7 @@ func (w *ServerInterfaceWrapper) AdminPostRoom(ctx echo.Context) error {
 }
 
 // AdminDeleteRoom converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminDeleteRoom(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminDeleteRoom(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "roomId" -------------
 	var roomId RoomId
@@ -3812,7 +3812,7 @@ func (w *ServerInterfaceWrapper) AdminDeleteRoom(ctx echo.Context) error {
 }
 
 // AdminPutRoom converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPutRoom(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPutRoom(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "roomId" -------------
 	var roomId RoomId
@@ -3848,7 +3848,7 @@ func (w *ServerInterfaceWrapper) AdminPutRoom(ctx echo.Context) error {
 }
 
 // AdminGetUser converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminGetUser(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminGetUser(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "userId" -------------
 	var userId UserId
@@ -3884,7 +3884,7 @@ func (w *ServerInterfaceWrapper) AdminGetUser(ctx echo.Context) error {
 }
 
 // AdminPutUser converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPutUser(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPutUser(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "userId" -------------
 	var userId UserId
@@ -3920,7 +3920,7 @@ func (w *ServerInterfaceWrapper) AdminPutUser(ctx echo.Context) error {
 }
 
 // AdminPostAnswer converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostAnswer(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostAnswer(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "userId" -------------
 	var userId UserId
@@ -3956,7 +3956,7 @@ func (w *ServerInterfaceWrapper) AdminPostAnswer(ctx echo.Context) error {
 }
 
 // AdminPostMessage converts echo context to params.
-func (w *ServerInterfaceWrapper) AdminPostMessage(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) AdminPostMessage(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "userId" -------------
 	var userId UserId
@@ -3992,7 +3992,7 @@ func (w *ServerInterfaceWrapper) AdminPostMessage(ctx echo.Context) error {
 }
 
 // PutAnswer converts echo context to params.
-func (w *ServerInterfaceWrapper) PutAnswer(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) PutAnswer(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "answerId" -------------
 	var answerId AnswerId
@@ -4028,7 +4028,7 @@ func (w *ServerInterfaceWrapper) PutAnswer(ctx echo.Context) error {
 }
 
 // GetCamps converts echo context to params.
-func (w *ServerInterfaceWrapper) GetCamps(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetCamps(ctx *echo.Context) error {
 	var err error
 
 	// Invoke the callback with all the unmarshaled arguments
@@ -4037,7 +4037,7 @@ func (w *ServerInterfaceWrapper) GetCamps(ctx echo.Context) error {
 }
 
 // GetActivities converts echo context to params.
-func (w *ServerInterfaceWrapper) GetActivities(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetActivities(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4073,7 +4073,7 @@ func (w *ServerInterfaceWrapper) GetActivities(ctx echo.Context) error {
 }
 
 // GetEvents converts echo context to params.
-func (w *ServerInterfaceWrapper) GetEvents(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetEvents(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4089,7 +4089,7 @@ func (w *ServerInterfaceWrapper) GetEvents(ctx echo.Context) error {
 }
 
 // PostEvent converts echo context to params.
-func (w *ServerInterfaceWrapper) PostEvent(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) PostEvent(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4125,7 +4125,7 @@ func (w *ServerInterfaceWrapper) PostEvent(ctx echo.Context) error {
 }
 
 // GetImages converts echo context to params.
-func (w *ServerInterfaceWrapper) GetImages(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetImages(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4141,7 +4141,7 @@ func (w *ServerInterfaceWrapper) GetImages(ctx echo.Context) error {
 }
 
 // GetDashboard converts echo context to params.
-func (w *ServerInterfaceWrapper) GetDashboard(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetDashboard(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4177,7 +4177,7 @@ func (w *ServerInterfaceWrapper) GetDashboard(ctx echo.Context) error {
 }
 
 // GetCampParticipants converts echo context to params.
-func (w *ServerInterfaceWrapper) GetCampParticipants(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetCampParticipants(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4193,7 +4193,7 @@ func (w *ServerInterfaceWrapper) GetCampParticipants(ctx echo.Context) error {
 }
 
 // GetQuestionGroups converts echo context to params.
-func (w *ServerInterfaceWrapper) GetQuestionGroups(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetQuestionGroups(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4209,7 +4209,7 @@ func (w *ServerInterfaceWrapper) GetQuestionGroups(ctx echo.Context) error {
 }
 
 // DeleteCampRegister converts echo context to params.
-func (w *ServerInterfaceWrapper) DeleteCampRegister(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) DeleteCampRegister(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4245,7 +4245,7 @@ func (w *ServerInterfaceWrapper) DeleteCampRegister(ctx echo.Context) error {
 }
 
 // PostCampRegister converts echo context to params.
-func (w *ServerInterfaceWrapper) PostCampRegister(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) PostCampRegister(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4281,7 +4281,7 @@ func (w *ServerInterfaceWrapper) PostCampRegister(ctx echo.Context) error {
 }
 
 // GetRollCalls converts echo context to params.
-func (w *ServerInterfaceWrapper) GetRollCalls(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetRollCalls(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4297,7 +4297,7 @@ func (w *ServerInterfaceWrapper) GetRollCalls(ctx echo.Context) error {
 }
 
 // GetRoomGroups converts echo context to params.
-func (w *ServerInterfaceWrapper) GetRoomGroups(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetRoomGroups(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "campId" -------------
 	var campId CampId
@@ -4313,7 +4313,7 @@ func (w *ServerInterfaceWrapper) GetRoomGroups(ctx echo.Context) error {
 }
 
 // DeleteEvent converts echo context to params.
-func (w *ServerInterfaceWrapper) DeleteEvent(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) DeleteEvent(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "eventId" -------------
 	var eventId EventId
@@ -4349,7 +4349,7 @@ func (w *ServerInterfaceWrapper) DeleteEvent(ctx echo.Context) error {
 }
 
 // PutEvent converts echo context to params.
-func (w *ServerInterfaceWrapper) PutEvent(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) PutEvent(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "eventId" -------------
 	var eventId EventId
@@ -4385,7 +4385,7 @@ func (w *ServerInterfaceWrapper) PutEvent(ctx echo.Context) error {
 }
 
 // GetImage converts echo context to params.
-func (w *ServerInterfaceWrapper) GetImage(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetImage(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "imageId" -------------
 	var imageId ImageId
@@ -4401,7 +4401,7 @@ func (w *ServerInterfaceWrapper) GetImage(ctx echo.Context) error {
 }
 
 // GetMe converts echo context to params.
-func (w *ServerInterfaceWrapper) GetMe(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetMe(ctx *echo.Context) error {
 	var err error
 
 	// Parameter object where we will unmarshal all parameters from the context
@@ -4430,7 +4430,7 @@ func (w *ServerInterfaceWrapper) GetMe(ctx echo.Context) error {
 }
 
 // GetMyAnswers converts echo context to params.
-func (w *ServerInterfaceWrapper) GetMyAnswers(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetMyAnswers(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionGroupId" -------------
 	var questionGroupId QuestionGroupId
@@ -4466,7 +4466,7 @@ func (w *ServerInterfaceWrapper) GetMyAnswers(ctx echo.Context) error {
 }
 
 // PostAnswers converts echo context to params.
-func (w *ServerInterfaceWrapper) PostAnswers(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) PostAnswers(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionGroupId" -------------
 	var questionGroupId QuestionGroupId
@@ -4502,7 +4502,7 @@ func (w *ServerInterfaceWrapper) PostAnswers(ctx echo.Context) error {
 }
 
 // GetAnswers converts echo context to params.
-func (w *ServerInterfaceWrapper) GetAnswers(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetAnswers(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "questionId" -------------
 	var questionId QuestionId
@@ -4518,7 +4518,7 @@ func (w *ServerInterfaceWrapper) GetAnswers(ctx echo.Context) error {
 }
 
 // DeleteReaction converts echo context to params.
-func (w *ServerInterfaceWrapper) DeleteReaction(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) DeleteReaction(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "reactionId" -------------
 	var reactionId ReactionId
@@ -4554,7 +4554,7 @@ func (w *ServerInterfaceWrapper) DeleteReaction(ctx echo.Context) error {
 }
 
 // PutReaction converts echo context to params.
-func (w *ServerInterfaceWrapper) PutReaction(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) PutReaction(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "reactionId" -------------
 	var reactionId ReactionId
@@ -4590,7 +4590,7 @@ func (w *ServerInterfaceWrapper) PutReaction(ctx echo.Context) error {
 }
 
 // GetRollCallReactions converts echo context to params.
-func (w *ServerInterfaceWrapper) GetRollCallReactions(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetRollCallReactions(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "rollCallId" -------------
 	var rollCallId RollCallId
@@ -4606,7 +4606,7 @@ func (w *ServerInterfaceWrapper) GetRollCallReactions(ctx echo.Context) error {
 }
 
 // PostRollCallReaction converts echo context to params.
-func (w *ServerInterfaceWrapper) PostRollCallReaction(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) PostRollCallReaction(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "rollCallId" -------------
 	var rollCallId RollCallId
@@ -4642,7 +4642,7 @@ func (w *ServerInterfaceWrapper) PostRollCallReaction(ctx echo.Context) error {
 }
 
 // StreamRollCallReactions converts echo context to params.
-func (w *ServerInterfaceWrapper) StreamRollCallReactions(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) StreamRollCallReactions(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "rollCallId" -------------
 	var rollCallId RollCallId
@@ -4658,7 +4658,7 @@ func (w *ServerInterfaceWrapper) StreamRollCallReactions(ctx echo.Context) error
 }
 
 // PutRoomStatus converts echo context to params.
-func (w *ServerInterfaceWrapper) PutRoomStatus(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) PutRoomStatus(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "roomId" -------------
 	var roomId RoomId
@@ -4694,7 +4694,7 @@ func (w *ServerInterfaceWrapper) PutRoomStatus(ctx echo.Context) error {
 }
 
 // GetRoomStatusLogs converts echo context to params.
-func (w *ServerInterfaceWrapper) GetRoomStatusLogs(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetRoomStatusLogs(ctx *echo.Context) error {
 	var err error
 	// ------------- Path parameter "roomId" -------------
 	var roomId RoomId
@@ -4710,7 +4710,7 @@ func (w *ServerInterfaceWrapper) GetRoomStatusLogs(ctx echo.Context) error {
 }
 
 // GetStaffs converts echo context to params.
-func (w *ServerInterfaceWrapper) GetStaffs(ctx echo.Context) error {
+func (w *ServerInterfaceWrapper) GetStaffs(ctx *echo.Context) error {
 	var err error
 
 	// Invoke the callback with all the unmarshaled arguments
@@ -4722,15 +4722,15 @@ func (w *ServerInterfaceWrapper) GetStaffs(ctx echo.Context) error {
 // are present on both echo.Echo and echo.Group, since we want to allow using
 // either of them for path registration
 type EchoRouter interface {
-	CONNECT(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) *echo.Route
-	DELETE(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) *echo.Route
-	GET(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) *echo.Route
-	HEAD(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) *echo.Route
-	OPTIONS(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) *echo.Route
-	PATCH(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) *echo.Route
-	POST(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) *echo.Route
-	PUT(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) *echo.Route
-	TRACE(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) *echo.Route
+	CONNECT(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) echo.RouteInfo
+	DELETE(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) echo.RouteInfo
+	GET(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) echo.RouteInfo
+	HEAD(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) echo.RouteInfo
+	OPTIONS(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) echo.RouteInfo
+	PATCH(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) echo.RouteInfo
+	POST(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) echo.RouteInfo
+	PUT(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) echo.RouteInfo
+	TRACE(path string, h echo.HandlerFunc, m ...echo.MiddlewareFunc) echo.RouteInfo
 }
 
 // RegisterHandlersOptions configures RegisterHandlersWithOptions.

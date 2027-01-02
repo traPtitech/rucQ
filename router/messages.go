@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
@@ -15,7 +15,7 @@ import (
 
 // AdminPostMessage は DM を送信するハンドラです。
 func (s *Server) AdminPostMessage(
-	e echo.Context,
+	e *echo.Context,
 	targetUserID api.UserId,
 	params api.AdminPostMessageParams,
 ) error {
@@ -27,8 +27,7 @@ func (s *Server) AdminPostMessage(
 	// スタッフだけがbotを用いてdmを送信できるようにする
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	// スタッフじゃなければはじく
@@ -39,8 +38,9 @@ func (s *Server) AdminPostMessage(
 	message, err := converter.Convert[model.Message](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request body: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request body: %w", err),
+		)
 	}
 
 	message.TargetUserID = targetUserID
@@ -50,8 +50,7 @@ func (s *Server) AdminPostMessage(
 			return echo.NewHTTPError(http.StatusNotFound, "User not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to create message: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to create message: %w", err))
 	}
 
 	return e.NoContent(http.StatusAccepted)

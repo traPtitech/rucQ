@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
@@ -13,12 +13,17 @@ import (
 	"github.com/traPtitech/rucQ/repository"
 )
 
-func (s *Server) AdminPostRoom(e echo.Context, params api.AdminPostRoomParams) error {
+func (s *Server) AdminPostRoom(e *echo.Context, params api.AdminPostRoomParams) error {
 	operator, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user (userId: %s): %w", *params.XForwardedUser, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf(
+				"failed to get or create user (userId: %s): %w",
+				*params.XForwardedUser,
+				err,
+			),
+		)
 	}
 
 	if !operator.IsStaff {
@@ -34,8 +39,9 @@ func (s *Server) AdminPostRoom(e echo.Context, params api.AdminPostRoomParams) e
 	roomModel, err := converter.Convert[model.Room](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request to model: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request to model: %w", err),
+		)
 	}
 
 	ctx := e.Request().Context()
@@ -61,30 +67,35 @@ func (s *Server) AdminPostRoom(e echo.Context, params api.AdminPostRoomParams) e
 			return echo.NewHTTPError(http.StatusBadRequest, "Invalid user or room group ID")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(err)
+		return echo.ErrInternalServerError.Wrap(err)
 	}
 
 	res, err := converter.Convert[api.RoomResponse](updatedRoom)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert model to response (roomId: %d): %w", updatedRoom.ID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert model to response (roomId: %d): %w", updatedRoom.ID, err),
+		)
 	}
 
 	return e.JSON(http.StatusCreated, res)
 }
 
 func (s *Server) AdminPutRoom(
-	e echo.Context,
+	e *echo.Context,
 	roomID api.RoomId,
 	params api.AdminPutRoomParams,
 ) error {
 	operator, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user (userId: %s): %w", *params.XForwardedUser, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf(
+				"failed to get or create user (userId: %s): %w",
+				*params.XForwardedUser,
+				err,
+			),
+		)
 	}
 
 	if !operator.IsStaff {
@@ -100,8 +111,9 @@ func (s *Server) AdminPutRoom(
 	roomModel, err := converter.Convert[model.Room](req)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert request to model: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert request to model: %w", err),
+		)
 	}
 
 	if err := s.repo.UpdateRoom(e.Request().Context(), uint(roomID), &roomModel); err != nil {
@@ -124,38 +136,44 @@ func (s *Server) AdminPutRoom(
 			)
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to update room (roomId: %d): %w", roomID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to update room (roomId: %d): %w", roomID, err),
+		)
 	}
 
 	// MemberのisStaffなどを正しく返すために取得
 	updatedRoom, err := s.repo.GetRoomByID(e.Request().Context(), uint(roomID))
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get room by ID: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get room by ID: %w", err))
 	}
 
 	res, err := converter.Convert[api.RoomResponse](updatedRoom)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to convert model to response (roomId: %d): %w", updatedRoom.ID, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to convert model to response (roomId: %d): %w", updatedRoom.ID, err),
+		)
 	}
 
 	return e.JSON(http.StatusOK, res)
 }
 
 func (s *Server) AdminDeleteRoom(
-	e echo.Context,
+	e *echo.Context,
 	roomID api.RoomId,
 	params api.AdminDeleteRoomParams,
 ) error {
 	operator, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user (userId: %s): %w", *params.XForwardedUser, err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf(
+				"failed to get or create user (userId: %s): %w",
+				*params.XForwardedUser,
+				err,
+			),
+		)
 	}
 
 	if !operator.IsStaff {
@@ -167,8 +185,7 @@ func (s *Server) AdminDeleteRoom(
 			return echo.NewHTTPError(http.StatusNotFound, "Room not found")
 		}
 
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to delete room: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to delete room: %w", err))
 	}
 
 	return e.NoContent(http.StatusNoContent)

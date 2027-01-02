@@ -6,41 +6,40 @@ import (
 	"net/http"
 
 	"github.com/jinzhu/copier"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 
 	"github.com/traPtitech/rucQ/api"
 	"github.com/traPtitech/rucQ/converter"
 	"github.com/traPtitech/rucQ/service/traq"
 )
 
-func (s *Server) GetMe(e echo.Context, params api.GetMeParams) error {
+func (s *Server) GetMe(e *echo.Context, params api.GetMeParams) error {
 	user, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	var response api.UserResponse
 
 	if err := copier.Copy(&response, &user); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to copy user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to copy user: %w", err))
 	}
 
 	return e.JSON(http.StatusOK, &response)
 }
 
 func (s *Server) AdminGetUser(
-	e echo.Context,
+	e *echo.Context,
 	userID api.UserId,
 	params api.AdminGetUserParams,
 ) error {
 	operator, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.ErrInternalServerError.
-			SetInternal(fmt.Errorf("failed to get or create operator: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get or create operator: %w", err),
+		)
 	}
 
 	if !operator.IsStaff {
@@ -54,7 +53,7 @@ func (s *Server) AdminGetUser(
 			return echo.ErrNotFound
 		}
 
-		return echo.ErrInternalServerError.SetInternal(
+		return echo.ErrInternalServerError.Wrap(
 			fmt.Errorf("failed to get canonical user name: %w", err),
 		)
 	}
@@ -62,7 +61,7 @@ func (s *Server) AdminGetUser(
 	targetUser, err := s.repo.GetOrCreateUser(e.Request().Context(), targetUserID)
 
 	if err != nil {
-		return echo.ErrInternalServerError.SetInternal(
+		return echo.ErrInternalServerError.Wrap(
 			fmt.Errorf("failed to get or create target user: %w", err),
 		)
 	}
@@ -70,7 +69,7 @@ func (s *Server) AdminGetUser(
 	res, err := converter.Convert[api.UserResponse](targetUser)
 
 	if err != nil {
-		return echo.ErrInternalServerError.SetInternal(
+		return echo.ErrInternalServerError.Wrap(
 			fmt.Errorf("failed to convert target user: %w", err),
 		)
 	}
@@ -78,19 +77,17 @@ func (s *Server) AdminGetUser(
 	return e.JSON(http.StatusOK, &res)
 }
 
-func (s *Server) GetStaffs(e echo.Context) error {
+func (s *Server) GetStaffs(e *echo.Context) error {
 	staffs, err := s.repo.GetStaffs()
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get staffs: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get staffs: %w", err))
 	}
 
 	var response []api.UserResponse
 
 	if err := copier.Copy(&response, &staffs); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to copy staffs: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to copy staffs: %w", err))
 	}
 
 	return e.JSON(http.StatusOK, &response)
@@ -98,15 +95,14 @@ func (s *Server) GetStaffs(e echo.Context) error {
 
 // AdminPutUser ユーザー情報を更新（管理者用）
 func (s *Server) AdminPutUser(
-	e echo.Context,
+	e *echo.Context,
 	targetUserID string,
 	params api.AdminPutUserParams,
 ) error {
 	operator, err := s.repo.GetOrCreateUser(e.Request().Context(), *params.XForwardedUser)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to get or create user: %w", err))
 	}
 
 	// 開発環境では管理者でなくてもユーザー情報を更新できるようにする
@@ -123,7 +119,7 @@ func (s *Server) AdminPutUser(
 			return echo.ErrNotFound
 		}
 
-		return echo.ErrInternalServerError.SetInternal(
+		return echo.ErrInternalServerError.Wrap(
 			fmt.Errorf("failed to get canonical user name: %w", err),
 		)
 	}
@@ -131,8 +127,9 @@ func (s *Server) AdminPutUser(
 	targetUser, err := s.repo.GetOrCreateUser(e.Request().Context(), targetUserID)
 
 	if err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to get or create target user: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to get or create target user: %w", err),
+		)
 	}
 
 	var req api.AdminPutUserJSONRequestBody
@@ -142,20 +139,19 @@ func (s *Server) AdminPutUser(
 	}
 
 	if err := copier.Copy(targetUser, &req); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to copy request to target user: %w", err))
+		return echo.ErrInternalServerError.Wrap(
+			fmt.Errorf("failed to copy request to target user: %w", err),
+		)
 	}
 
 	if err := s.repo.UpdateUser(e.Request().Context(), targetUser); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to update user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to update user: %w", err))
 	}
 
 	var response api.UserResponse
 
 	if err := copier.Copy(&response, targetUser); err != nil {
-		return echo.NewHTTPError(http.StatusInternalServerError).
-			SetInternal(fmt.Errorf("failed to copy updated user: %w", err))
+		return echo.ErrInternalServerError.Wrap(fmt.Errorf("failed to copy updated user: %w", err))
 	}
 
 	return e.JSON(http.StatusOK, &response)
